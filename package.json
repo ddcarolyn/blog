@@ -10,6 +10,10 @@
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.18",
-    "astro": "^4.16.18"
+    "astro": "^4.16.18",
+    "hast-util-to-text": "^4.0.2"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.39"
   }
 }

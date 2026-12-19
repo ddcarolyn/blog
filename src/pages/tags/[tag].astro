@@ -2,21 +2,27 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PostRow from '../../components/PostRow.astro';
 import Sidebar from '../../components/Sidebar.astro';
-import { getPublishedPosts, tagCounts } from '../../lib/posts';
+import { getPublishedPosts, tagAliases, tagCounts, tagUrl } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
-  return tagCounts(posts).map(([tag]) => ({
-    params: { tag },
-    props: { tag, posts: posts.filter((p) => p.data.tags.includes(tag)) },
-  }));
+  return tagCounts(posts).flatMap(([tag]) => {
+    const aliases = [...tagAliases].filter(([, target]) => target === tag).map(([alias]) => alias);
+    const matches = posts.filter(p => p.data.tags.includes(tag));
+    return [tag, ...aliases].map(name => ({
+      params: { tag: name },
+      props: { tag, posts: matches, alias: name !== tag },
+    }));
+  });
 }
 
-const { tag, posts } = Astro.props;
+const { tag, posts, alias } = Astro.props;
 ---
 
 <BaseLayout
   title={`标签：${tag}`}
+  canonicalPath={tagUrl(tag)}
+  noindex={alias || posts.length < 2}
   description={`ddcarolyn 博客里带「${tag}」标签的 ${posts.length} 篇文章`}
   wide
 >

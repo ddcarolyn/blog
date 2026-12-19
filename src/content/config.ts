@@ -6,6 +6,7 @@ const posts = defineCollection({
   schema: z.object({
     title: z.string(),
     date: z.date(),
+    updated: z.date().optional(),
     description: z.string().optional(),
     tags: z.array(z.string()).default([]),
     // 专栏 slug,登记表见 src/lib/categories.ts;写错会在构建时报错

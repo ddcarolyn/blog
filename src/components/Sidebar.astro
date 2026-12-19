@@ -11,10 +11,13 @@ const { currentSlug } = Astro.props;
 const posts = await getPublishedPosts();
 const recent = posts.filter((p) => p.slug !== currentSlug).slice(0, 6);
 const tags = tagCounts(posts);
+const popular = tags.filter(([, count]) => count > 1);
+const others = tags.filter(([, count]) => count === 1);
 const groups = postsByCategory(posts);
 ---
 
 <aside class="sidebar">
+  <slot />
   {
     groups.length > 0 && (
       <section class="sidebar-section">
@@ -52,13 +55,24 @@ const groups = postsByCategory(posts);
       <section class="sidebar-section">
         <h3 class="sidebar-heading">标签</h3>
         <div class="tag-cloud">
-          {tags.map(([t, n]) => (
+          {popular.map(([t, n]) => (
             <a href={tagUrl(t)} class="tag-chip" title={`${n} 篇`}>
-              {t}
+              {t} · {n}
             </a>
           ))}
         </div>
+        {others.length > 0 && <details class="more-tags" open={!popular.length}>
+          <summary>其他标签（{others.length}）</summary>
+          <div class="tag-cloud">
+            {others.map(([tag]) => <a class="tag-chip" href={tagUrl(tag)}>{tag}</a>)}
+          </div>
+        </details>}
       </section>
     )
   }
 </aside>
+
+<style>
+  .more-tags summary { margin: .75rem 0; cursor: pointer; color: var(--muted); font-size: .84rem; }
+  .more-tags summary:hover { color: var(--link); }
+</style>

@@ -1,0 +1,64 @@
+<button class="search-trigger" aria-label="搜索文章" title="搜索文章（⌘ K / Ctrl K）" type="button" aria-haspopup="dialog" aria-controls="post-search">
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+    <circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/>
+  </svg>
+</button>
+<dialog id="post-search" aria-label="搜索文章">
+  <div class="field">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="7.25"/><path d="m16 16 5 5"/>
+    </svg>
+    <input autofocus type="search" placeholder="搜标题、正文或标签" aria-label="搜索文章" autocomplete="off" maxlength="90" />
+    <button type="button" class="close" aria-label="关闭搜索">关闭</button>
+  </div>
+  <div class="results">
+    <div class="suggestions">
+      <span>试试</span>
+      {['联名', '独立站', '飞书', '注意力'].map(word => <button type="button">{word}</button>)}
+    </div>
+    <p class="status" role="status"></p>
+    <div class="matches"></div>
+  </div>
+</dialog>
+<script>
+  import { setupSearch } from '../lib/search';
+  setupSearch();
+</script>
+<style>
+  button { cursor: pointer; color: var(--muted); font: inherit; border: 0; background: none; padding: 0; }
+  button:hover, button:focus-visible { color: var(--link); }
+  .search-trigger { display: grid; place-items: center; width: 32px; height: 32px; margin-left: auto; }
+  @media (max-width: 625px) { .search-trigger { margin-left: 0; height: 1.83rem; } }
+  @media (min-width: 511px) and (max-width: 565px) {
+    :global(.site-header .site-nav) { gap: .64rem; }
+  }
+  dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    border-radius: 14px; width: min(640px, 94vw); max-width: none; padding: 0; margin: 11dvh auto 0;
+    box-shadow: 0 14px 64px #0002; overflow: hidden; }
+  dialog::backdrop { background: rgb(14 18 24 / .38); }
+  :global(html:has(#post-search[open])) { overflow: hidden; }
+  .field { display: flex; align-items: center; gap: .8rem; padding: .95rem 1.35rem;
+    color: var(--muted); border-bottom: 1px solid var(--border); }
+  input { padding: .15rem 0; min-width: 0; flex: 1; color: var(--text); font: inherit; font-size: 1.08rem;
+    border: none; outline: none; background: transparent; }
+  input::placeholder { color: var(--muted); }
+  .results { overflow-y: auto; max-height: 65dvh; padding: 0 1.4rem .6rem; overscroll-behavior: contain; }
+  .close, .suggestions, .status { font-size: .85rem; color: var(--muted); }
+  .suggestions:not([hidden]) { display: flex; gap: .45rem; flex-wrap: wrap; align-items: center; margin-top: 1rem; }
+  .suggestions button { font-size: .82rem; background: var(--inline-bg); color: var(--text);
+    padding: .2rem .65rem; border-radius: 4px; }
+  .suggestions button:hover { color: var(--link); }
+  .status { margin: 1rem 0 .45rem; }
+  .matches :global(a) { display: block; padding: .8rem 0; text-decoration: none; color: var(--text);
+    line-height: 1.55; overflow-wrap: anywhere; }
+  .matches :global(a + a) { border-top: 1px solid var(--border); }
+  .matches :global(a:is(:hover,:focus-visible) strong) { color: var(--link); }
+  .matches :global(small) { display: block; font-size: .77rem; color: var(--muted); margin-bottom: .3rem; }
+  .matches :global(p) { font-size: .88rem; color: var(--excerpt-fg); margin: .3rem 0 0; }
+  .matches :global(mark) { background: color-mix(in srgb, var(--accent) 26%, transparent); color: inherit; }
+  @media (max-width: 600px) {
+    dialog { margin-top: 4dvh; }
+    .field, .results { padding-inline: 1rem; }
+    .results { max-height: 62dvh; }
+  }
+</style>

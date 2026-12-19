@@ -1,0 +1,36 @@
+---
+import type { MarkdownHeading } from 'astro';
+interface Props { sections: MarkdownHeading[]; mobile?: boolean }
+const { sections, mobile = false } = Astro.props;
+---
+<details class:list={['contents', { mobile }]} open={!mobile}>
+  <summary>文章目录 <span>{sections.length} 节</span></summary>
+  <nav aria-label="文章目录">
+    {sections.map((heading, i) => (
+      <a href={'#' + heading.slug}>
+        <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+        {heading.text}
+      </a>
+    ))}
+  </nav>
+</details>
+
+<style>
+  .contents { margin-bottom: 2.25rem; }
+  summary { cursor: pointer; color: var(--muted); font-size: .8rem; letter-spacing: .04em; font-weight: 600; }
+  summary span { font-weight: 400; margin-left: .25rem; font-size: .76rem; }
+  nav { margin-top: .8rem; }
+  a { display: grid; grid-template-columns: 1.65rem 1fr; color: var(--text); text-decoration: none;
+    font-size: .88rem; line-height: 1.55; margin: .7rem 0; overflow-wrap: anywhere; }
+  a span { font-size: .78rem; color: var(--accent); padding-top: .1rem; font-variant-numeric: tabular-nums; }
+  a:hover, summary:hover { color: var(--link); }
+  .mobile { display: none; }
+  @media (max-width: 960px) {
+    .contents { display: none; }
+    .contents.mobile { display: block; margin: 0; }
+    :global(.article-header:has(.article-category)) .mobile summary { position: absolute; right: 0; top: 0; }
+    .mobile nav { padding-top: .35rem; }
+    summary { font-size: .9rem; }
+    a { font-size: .94rem; margin: .9rem 0; }
+  }
+</style>

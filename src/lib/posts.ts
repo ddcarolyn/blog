@@ -14,7 +14,34 @@ export const SITE = {
 
 export async function getPublishedPosts(): Promise<Post[]> {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+  return posts.map(post => ({
+    ...post,
+    data: { ...post.data, tags: [...new Set(post.data.tags.map(normalizeTag).filter(Boolean))] },
+  })).sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}
+
+// 旧标签仍能搜到、打开，文章源文件无需批量改名。
+export const tagAliases = new Map([
+  ['跨境独立站', '独立站'],
+  ['独立站运营', '独立站'],
+  ['品牌联名', '跨界联名'],
+  ['AI调研', 'AI 调研'],
+]);
+export function normalizeTag(value: string) {
+  const tag = value.trim().replace(/\s+/g, ' ');
+  return tagAliases.get(tag) ?? tag;
+}
+
+export function relatedPosts(post: Post, posts: Post[]) {
+  return posts.filter(p => p.slug !== post.slug)
+    .map(p => ({
+      post: p,
+      common: p.data.tags.filter(tag => post.data.tags.includes(tag)),
+    }))
+    .filter(item => item.common.length)
+    .sort((a, b) => b.common.length - a.common.length ||
+      Number(b.post.data.category === post.data.category) - Number(a.post.data.category === post.data.category))
+    .slice(0, 3);
 }
 
 export const fmtDate = (d: Date) =>

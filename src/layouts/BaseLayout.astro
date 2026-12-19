@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import { SITE } from '../lib/posts';
+import Search from '../components/Search.astro';
 
 interface Props {
   title?: string;
@@ -13,6 +14,7 @@ interface Props {
   noindex?: boolean;
   /** 分享卡片图（站内相对路径，如 /covers/xxx.webp） */
   image?: string;
+  canonicalPath?: string;
 }
 
 const {
@@ -22,11 +24,12 @@ const {
   wide = false,
   ogType = 'website',
   noindex = false,
-  image,
+  image = '/images/home-banner.webp',
+  canonicalPath = Astro.url.pathname,
 } = Astro.props;
 
 const fullTitle = title === SITE.name ? `${SITE.name} — ${SITE.tagline}` : `${title} · ${SITE.name}`;
-const canonical = new URL(Astro.url.pathname, SITE.url).href;
+const canonical = new URL(canonicalPath, SITE.url).href;
 const ogImage = image ? new URL(image, SITE.url).href : undefined;
 ---
 
@@ -38,7 +41,10 @@ const ogImage = image ? new URL(image, SITE.url).href : undefined;
     <meta name="description" content={description} />
     <title>{fullTitle}</title>
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    <meta name="author" content={SITE.author} />
+    <meta property="og:site_name" content={SITE.tagline} />
+    <slot name="head" />
     <meta property="og:type" content={ogType} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -73,6 +79,7 @@ const ogImage = image ? new URL(image, SITE.url).href : undefined;
     <div class="container">
       <header class="site-header">
         <a href="/" class="brand"><strong>{SITE.name}</strong></a>
+        <Search />
         <nav class="site-nav">
           <a href="/" class={active === 'home' ? 'active' : ''}>首页</a>
           <a href="/#columns">专栏</a>

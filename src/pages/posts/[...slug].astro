@@ -2,28 +2,46 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Sidebar from '../../components/Sidebar.astro';
 import CategoryPill from '../../components/CategoryPill.astro';
-import { coverSources, fmtDate, getPublishedPosts, SITE, tagUrl } from '../../lib/posts';
+import { coverSources, fmtDate, getPublishedPosts, postUrl, relatedPosts, SITE, tagUrl } from '../../lib/posts';
+import { getCategory } from '../../lib/categories';
+import Contents from '../../components/Contents.astro';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   return posts.map((post) => ({
     params: { slug: post.slug },
-    props: { post },
+    props: { post, related: relatedPosts(post, posts) },
   }));
 }
 
-const { post } = Astro.props;
-const { Content } = await post.render();
+const { post, related } = Astro.props;
+const { Content, headings } = await post.render();
+const sections = headings.filter(h => h.depth === 2);
 const cover = coverSources(post);
+const { title, date, updated, description, tags, category } = post.data;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  mainEntityOfPage: new URL(postUrl(post), SITE.url).href,
+  headline: title, description, inLanguage: 'zh-CN',
+  datePublished: date.toISOString(), dateModified: (updated ?? date).toISOString(),
+  image: new URL(cover.full, SITE.url).href,
+  author: { '@type': 'Person', name: SITE.author, url: SITE.url + '/about/' },
+  articleSection: getCategory(category)?.name, keywords: tags,
+};
 ---
 
 <BaseLayout
   title={post.data.title}
   description={post.data.description}
   ogType="article"
-  image={post.data.cover}
+  image={cover.full}
   wide
 >
+  <Fragment slot="head">
+    <meta property="article:published_time" content={schema.datePublished} />
+    <meta property="article:modified_time" content={schema.dateModified} />
+    <script type="application/ld+json" is:inline set:html={JSON.stringify(schema).replace(/</g, '\\u003c')} />
+  </Fragment>
   <div class="layout-with-sidebar">
     <div>
       <article class="visual-article">
@@ -46,6 +64,7 @@ const cover = coverSources(post);
               )
             }
           </div>
+          {sections.length >= 3 && <Contents sections={sections} mobile />}
         </header>
         {
           post.data.cover && (
@@ -65,10 +84,33 @@ const cover = coverSources(post);
         <div class="article-body">
           <Content />
         </div>
+        {related.length > 0 && (
+          <nav class="related" aria-label="相关文章">
+            <h2 class="sidebar-heading">相关文章</h2>
+            {related.map(({post: next, common}) => (
+              <a href={postUrl(next)}>
+                <span>{next.data.title}</span>
+                <small>{common.slice(0, 2).join(' · ')}</small>
+              </a>
+            ))}
+          </nav>
+        )}
         <p class="article-back"><a href="/">← 回到首页</a></p>
       </article>
     </div>
 
-    <Sidebar currentSlug={post.slug} />
+    <Sidebar currentSlug={post.slug}>
+      {sections.length >= 3 && <Contents sections={sections} />}
+    </Sidebar>
   </div>
 </BaseLayout>
+
+<style>
+  .article-header { position: relative; }
+  .article-body :global(h2) { scroll-margin-top: 1.5rem; }
+  .related { margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+  .related a { display: flex; justify-content: space-between; align-items: baseline; gap: .25rem 1rem;
+    flex-wrap: wrap; color: var(--text); text-decoration: none; padding: .4rem 0; line-height: 1.6; }
+  .related a:hover span { color: var(--link); text-decoration: underline; }
+  .related small { color: var(--muted); font-size: .8rem; }
+</style>
