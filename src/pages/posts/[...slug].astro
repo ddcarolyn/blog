@@ -5,6 +5,8 @@ import CategoryPill from '../../components/CategoryPill.astro';
 import { coverSources, fmtDate, getPublishedPosts, postUrl, relatedPosts, SITE, tagUrl } from '../../lib/posts';
 import { getCategory } from '../../lib/categories';
 import Contents from '../../components/Contents.astro';
+import Study from '../../components/Study.astro';
+import { studies } from '../../lib/library';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -18,6 +20,7 @@ const { post, related } = Astro.props;
 const { Content, headings } = await post.render();
 const sections = headings.filter(h => h.depth === 2);
 const cover = coverSources(post);
+const [study] = studies([post]);
 const { title, date, updated, description, tags, category } = post.data;
 const schema = {
   '@context': 'https://schema.org', '@type': 'BlogPosting',
@@ -84,6 +87,7 @@ const schema = {
         <div class="article-body">
           <Content />
         </div>
+        {study && <Study study={study} compact />}
         {related.length > 0 && (
           <nav class="related" aria-label="相关文章">
             <h2 class="sidebar-heading">相关文章</h2>

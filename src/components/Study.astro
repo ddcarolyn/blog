@@ -1,0 +1,30 @@
+---
+import { postUrl, fmtDate } from '../lib/posts';
+import { studies } from '../lib/library';
+interface Props { study: ReturnType<typeof studies>[number]; compact?: boolean }
+const { study, compact=false } = Astro.props;
+---
+<section class:list={['study',{compact}]} id={compact?'research':study.post.slug}>
+  <div class="state">{compact?'研究进展 · ':''}{study.status}</div>
+  <h2>{study.question}</h2>
+  {study.log.map(event=><div class="entry">
+    <time>{fmtDate(event.date)}</time>
+    <p>{event.text} {event.source && <a href={event.source}>查看来源 ↗</a>}</p>
+  </div>)}
+  {study.next && <p class="next"><b>下一步</b>{study.next}</p>}
+  <a class="back" href={compact?'/updates/#'+study.post.slug:postUrl(study.post)}>{compact?'查看研究进展':'读原文'} →</a>
+</section>
+<style>
+  .study { padding:2rem 0; border-top:1px solid var(--border); }
+  .compact { margin-top:2.7rem; padding-bottom:0; }
+  .state,time,.back { font-size:.86rem; }
+  .state { color:var(--muted); display:flex; align-items:center; gap:.45rem; }
+  .state:before { content:''; background:var(--accent); width:.5rem; height:.5rem; border-radius:50%; }
+  h2 { margin:.55rem 0 1rem; font-size:1.22rem; line-height:1.55; }
+  .entry { padding-left:1.15rem; border-left:2px solid var(--border); margin:1rem 0; }
+  time { color:var(--muted); }
+  p { margin:.25rem 0 .8rem; font-size:.98rem; line-height:1.85; }
+  b { margin-right:.7rem; font-size:.91rem; }
+  .back { text-decoration:none; }
+  .back:hover { text-decoration:underline; }
+</style>

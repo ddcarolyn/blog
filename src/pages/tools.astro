@@ -1,0 +1,94 @@
+---
+import Library from '../layouts/Library.astro';
+import { getTools } from '../lib/library';
+import { fmtDate, getPublishedPosts } from '../lib/posts';
+const posts = await getPublishedPosts();
+const tools = await getTools(posts);
+const kinds = [...new Set(tools.map(t=>t.type))];
+---
+<Library count={tools.length + ' 件工具'}>
+  <nav aria-label="筛选工具" class="filters" hidden>
+    {['全部',...kinds].map((kind,i)=><button data-filter={kind} aria-pressed={i===0?'true':'false'}>{kind} <small>{i===0 ? tools.length : tools.filter(t=>t.type===kind).length}</small></button>)}
+  </nav>
+  {tools.map(t=><article id={t.id} data-kind={t.type}>
+    <div class="row">
+      <span class="kind">{t.type}</span>
+      <div class="name">
+        <h2>{t.name}</h2>
+        <p>{t.use}</p>
+      </div>
+      <button class="copy" aria-live="polite" hidden>复制{t.type}</button>
+    </div>
+    <details>
+      <summary>查看内容</summary>
+      <small class="fine">原文日期 {fmtDate(posts.find(p=>p.slug===t.source)!.data.date)}{t.id==='payment'?' · 收款规则和费用请以当前后台为准。':''}</small>
+      <pre tabindex="0">{t.content}</pre>
+    </details>
+    <a class="quiet-link" href={t.url}>回到原文 ↗</a>
+  </article>)}
+</Library>
+<script>
+  const filters=document.querySelector<HTMLElement>('.filters')!;
+  filters.hidden=false;
+  const buttons=filters.querySelectorAll('button');
+  const items=document.querySelectorAll<HTMLElement>('article[data-kind]');
+  function filter(kind: string) {
+    for(const b of buttons) b.setAttribute('aria-pressed',String(b.dataset.filter===kind));
+    for(const item of items) item.hidden=kind!=='全部' && item.dataset.kind!==kind;
+  }
+  for(const b of buttons) b.onclick=()=>filter(b.dataset.filter!);
+  for(const item of items) {
+    const button=item.querySelector('button')!;
+    const content=item.querySelector('pre')!;
+    const label=button.textContent;
+    button.hidden=false;
+    button.onclick=async()=>{
+      try {
+        await navigator.clipboard.writeText(content.textContent || '');
+        button.textContent='已复制 ✓';
+      } catch {
+        item.querySelector('details')!.open=true;
+        window.getSelection()?.selectAllChildren(content);
+        button.textContent='请手动复制';
+      }
+      setTimeout(()=>button.textContent=label,2200);
+    };
+  }
+  function reveal(){
+    const target = document.getElementById(location.hash.slice(1));
+    if(!target?.matches('[data-kind]')) return;
+    if(target.hidden) filter('全部');
+    target.querySelector('details')!.open=true;
+    target.scrollIntoView();
+  }
+  window.addEventListener('hashchange',reveal);
+  reveal();
+</script>
+<style>
+  button { font:inherit; cursor:pointer; border:none; color:var(--muted); background:none; }
+  .filters:not([hidden]) { display:flex; flex-wrap:wrap; gap:.5rem 1.35rem; padding-bottom:1rem; }
+  .filters button { font-size:.92rem; padding:.2rem 0; }
+  .filters button[aria-pressed=true] { color:var(--text); font-weight:650; }
+  small { margin-left:.15rem; font-size:.74rem; }
+  article { padding:1.65rem 0 1.45rem; border-top:1px solid var(--border); position:relative; }
+  .row { display:grid; grid-template-columns:6rem 1fr auto; align-items:baseline; }
+  .kind { font-size:.78rem; color:var(--muted); }
+  h2 { font-size:1.17rem; margin:0; line-height:1.55; }
+  p { margin:.25rem 0 .55rem; color:var(--muted); font-size:.91rem; }
+  .copy { padding:.32rem .8rem; border:1px solid var(--border); border-radius:6px; color:var(--link); font-size:.86rem; margin-left:1rem; }
+  .copy:hover { background:var(--inline-bg); }
+  details { margin-left:6rem; font-size:.88rem; }
+  summary { width:max-content; cursor:pointer; color:var(--link); }
+  .quiet-link { position:absolute; right:0; bottom:1.45rem; }
+  details[open]+a { position:static; display:block; margin-left:6rem; }
+  pre { max-height:22rem; overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; font-size:.86rem;
+    background:var(--inline-bg); padding:1rem; border-radius:6px; line-height:1.8; }
+  @media(max-width:600px){
+    .row { grid-template-columns:1fr auto; align-items:center; }
+    .kind { grid-column:1; }
+    .copy { grid-column:2; grid-row:1; }
+    .name { grid-column:1/-1; margin-top:.45rem; }
+    details,details[open]+a { margin-left:0; }
+    .filters:not([hidden]) { gap:.35rem .9rem; }
+  }
+</style>

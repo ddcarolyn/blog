@@ -1,0 +1,39 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { pages } from '../lib/library';
+interface Props { count: string }
+const { count } = Astro.props;
+const here = pages.find(page => page.path === Astro.url.pathname)!;
+---
+<BaseLayout title={here.title} description={here.intro} wide>
+  <div class="collection">
+    <nav class="cat-tabs" aria-label="知识库">
+      {pages.map(p=><a href={p.path} aria-current={p===here?'page':undefined} class:list={[{'is-active':p===here}]}>{p.title}</a>)}
+    </nav>
+    <header>
+      <h1>{here.title}</h1>
+      <span>{count}</span>
+      <p>{here.intro}</p>
+    </header>
+    <slot />
+  </div>
+</BaseLayout>
+<style>
+  .collection { max-width: 880px; margin: auto; }
+  .cat-tabs { margin: -.8rem 0 2.2rem; }
+  .cat-tabs a { --cat:var(--accent); --cat-dark:var(--accent); }
+  .cat-tabs a.is-active { border-bottom-color:var(--accent); }
+  header { margin:0 0 2rem; }
+  h1 { display:inline; margin:0; font-size:clamp(1.85rem, 4vw, 2.3rem); line-height:1.35; }
+  header span { display:inline-block; color:var(--muted); margin-left:1rem; font-size:.88rem; }
+  header p { margin:.65rem 0 0; color:var(--muted); }
+  .collection :global([id]) { scroll-margin-top: 1.5rem; }
+  .collection :global(.fine) { font-size:.84rem; color:var(--muted); }
+  .collection :global(.quiet-link) { text-decoration:none; font-size:.9rem; }
+  .collection :global(.quiet-link:hover) { text-decoration:underline; }
+  @media(max-width:600px) {
+    .cat-tabs { margin: -1.25rem 0 1.75rem; justify-content:space-between; }
+    .cat-tabs a { padding-inline: .2rem; font-size: .88rem; }
+    header p { font-size:.92rem; }
+  }
+</style>

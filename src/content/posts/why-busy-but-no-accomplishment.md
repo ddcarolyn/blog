@@ -5,6 +5,12 @@ description: 上班一整天却觉得啥都没做？这不是不专注、不是�
 tags: [注意力, 成就感, 知识工作, 长任务, Done List]
 category: growth
 cover: /covers/why-busy-but-no-accomplishment.webp
+research:
+  question: 每天下班前写一张完成清单，长任务就会往前走吗？
+  next: 翻回四周的清单，看看同一个长任务留下了哪些能交付的成果。哪天没写清单，工作还在往前走吗？
+  log:
+    - date: 2026-05-10
+      text: 原文给了四张模板。前两张计划至少试四周，后两张至少试两个月。实际效果还没有写进来。
 ---
 
 你有没有过这种状态——

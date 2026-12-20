@@ -1,5 +1,6 @@
 import { getPublishedPosts, postsByCategory, postUrl, SITE, tagCounts, tagUrl, fmtDate } from '../lib/posts';
 import { categoryUrl } from '../lib/categories';
+import { pages } from '../lib/library';
 
 export async function GET() {
   const posts = await getPublishedPosts();
@@ -9,6 +10,7 @@ export async function GET() {
   }
   const entries = [
     entry('/'), entry('/archive/'), entry('/about/'),
+    ...pages.map(page => entry(page.path)),
     ...postsByCategory(posts).map(({category}) => entry(categoryUrl(category))),
     ...posts.map(p => entry(postUrl(p), p.data.updated ?? p.data.date)),
     ...tagCounts(posts).filter(([, count]) => count > 1).map(([tag]) => entry(tagUrl(tag))),

@@ -83,7 +83,7 @@ export function setupSearch() {
     hints.hidden = words.length > 0 && hits.length > 0;
     const split = words.length === 2 && query === words.join('');
     status.textContent = !words.length ? '近期文章' : hits.length
-      ? `找到 ${hits.length} 篇文章${split ? ' · 同时包含「' + words.join('」和「') + '」' : ''}`
+      ? `找到 ${hits.length} 条结果${split ? ' · 同时包含「' + words.join('」和「') + '」' : ''}`
       : '没有找到相关文章，试试更短的词。';
     for (const hit of words.length ? hits : hits.slice(0, 4)) {
       const a = document.createElement('a');

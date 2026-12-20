@@ -1,0 +1,33 @@
+---
+import Library from '../layouts/Library.astro';
+import { getNotes, question } from '../lib/library';
+import { fmtDate, postUrl } from '../lib/posts';
+const notes = await getNotes();
+---
+<Library count={notes.length+' 则'}>
+  {notes.map(({slug,data,source,quote,Content})=>
+    <article id={slug}>
+      <div class="meta">
+        <time class="fine">{fmtDate(data.date)}</time>
+        <span>{quote ? '旧文摘录' : '随笔'}</span>
+      </div>
+      <div>
+        <h2><a href={'#'+slug}>{data.title}</a></h2>
+        <div class="article-body">
+          {quote && <p>{quote}</p>}
+          <Content />
+        </div>
+        {source && <a class="quiet-link" href={postUrl(source)}>相关阅读 · {question(source)} ↗</a>}
+      </div>
+    </article>)}
+</Library>
+<style>
+  article { border-top:1px solid var(--border); padding:2rem 0; display:grid; grid-template-columns:9rem minmax(0,1fr); }
+  .meta { padding-top:.2rem; font-size:.8rem; color:var(--accent); }
+  time { display:block; }
+  h2 { margin:0; font-size:1.25rem; line-height:1.55; }
+  h2 a { color:inherit; text-decoration:none; }
+  h2 a:hover { color:var(--link); }
+  .article-body { margin:.7rem 0; line-height:1.95; }
+  @media(max-width:650px){ article { display:block; padding:1.45rem 0; } .meta {display:flex;gap:1rem;margin-bottom:.55rem;} }
+</style>

@@ -1,0 +1,10 @@
+---
+import Library from '../layouts/Library.astro';
+import Study from '../components/Study.astro';
+import { studies } from '../lib/library';
+import { getPublishedPosts } from '../lib/posts';
+const records = studies(await getPublishedPosts());
+---
+<Library count={records.length+' 个问题'}>
+  {records.map(study=><Study study={study}/>)}
+</Library>

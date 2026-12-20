@@ -79,6 +79,11 @@ const ogImage = image ? new URL(image, SITE.url).href : undefined;
     <div class="container">
       <header class="site-header">
         <a href="/" class="brand"><strong>{SITE.name}</strong></a>
+        <a class="library-link" href="/map/" aria-current={['/map/', '/tools/', '/notes/', '/updates/'].includes(Astro.url.pathname) ? 'true' : undefined}>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.65" aria-hidden="true">
+            <path d="M12 6Q8 3 2 4v15q6-1 10 2 4-3 10-2V4q-6-1-10 2v15"/>
+          </svg>知识库
+        </a>
         <Search />
         <nav class="site-nav">
           <a href="/" class={active === 'home' ? 'active' : ''}>首页</a>
@@ -241,3 +246,16 @@ const ogImage = image ? new URL(image, SITE.url).href : undefined;
     </script>
   </body>
 </html>
+
+<style>
+  .library-link { display: inline-flex; gap: .3rem; align-items: center; line-height: 1.6;
+    margin: 0 .35rem 0 auto; font-size: .95rem; text-decoration: none; color: var(--muted); }
+  .library-link:hover, .library-link[aria-current] { color: var(--link); }
+  .site-header :global(.search-trigger) { margin-left: 0; }
+  @media (min-width: 511px) and (max-width: 645px) {
+    .library-link { margin-right: 0; font-size: .85rem; }
+    .library-link svg { display:none; }
+    .site-header .site-nav { font-size: .85rem; gap: .4rem; }
+    .site-header { column-gap: .3rem; }
+  }
+</style>
